@@ -46,8 +46,9 @@ export default function CategoriesPageClient({ categories }) {
               <Link href="/contact" className="text-gray-700 hover:text-brand-600 font-medium">
                 Contact
               </Link>
-              <Link 
-                href="/add-listing" 
+              <Link href="/login" className="text-gray-700 hover:text-brand-600 font-medium">Login</Link>
+              <Link
+                href="/add-listing"
                 className="bg-brand-600 text-white px-6 py-2 rounded-lg font-semibold hover:bg-brand-700 transition"
               >
                 + Add Your Business
@@ -104,11 +105,25 @@ export default function CategoriesPageClient({ categories }) {
                 About Us
               </Link>
               <Link
+                href="/blog"
+                className="block text-gray-700 hover:text-brand-600 font-medium py-2"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                Blog
+              </Link>
+              <Link
                 href="/contact"
                 className="block text-gray-700 hover:text-brand-600 font-medium py-2"
                 onClick={() => setMobileMenuOpen(false)}
               >
                 Contact
+              </Link>
+              <Link
+                href="/login"
+                className="block text-gray-700 hover:text-brand-600 font-medium py-2"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                Login
               </Link>
               <Link
                 href="/add-listing"

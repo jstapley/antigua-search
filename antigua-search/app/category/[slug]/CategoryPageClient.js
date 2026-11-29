@@ -27,6 +27,7 @@ export default function CategoryPageClient({ category, listings, parishes, total
               <Link href="/parishes" className="text-gray-700 hover:text-brand-600 font-medium">Browse Parishes</Link>
               <Link href="/categories" className="text-gray-700 hover:text-brand-600 font-medium">Categories</Link>
               <Link href="/about" className="text-gray-700 hover:text-brand-600 font-medium">About Us</Link>
+              <Link href="/blog" className="text-gray-700 hover:text-brand-600 font-medium">Blog</Link>
               <Link href="/contact" className="text-gray-700 hover:text-brand-600 font-medium">Contact</Link>
               <Link href="/login" className="text-gray-700 hover:text-brand-600 font-medium">Login</Link>
               <Link href="/add-listing" className="bg-brand-600 text-white px-6 py-2 rounded-lg font-semibold hover:bg-brand-700 transition">
