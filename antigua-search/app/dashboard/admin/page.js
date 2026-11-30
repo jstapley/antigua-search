@@ -409,7 +409,18 @@ export default function AdminDashboard() {
     try {
       const { error } = await supabase.from('listings').update({ status: 'rejected' }).eq('id', listingId)
       if (error) throw error
-      showModal('Rejected', `"${businessName}" has been rejected.`, 'success', loadAllData)
+      const res = await fetch(`/api/admin/get-listing?id=${listingId}`)
+      const listing = await res.json()
+      if (listing?.contact_email) {
+        await fetch('/api/notify-rejection', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            business_name: businessName, contact_email: listing.contact_email,
+            contact_name: listing.contact_name
+          })
+        })
+      }
+      showModal('Rejected', `"${businessName}" has been rejected and notified by email.`, 'success', loadAllData)
     } catch (error) {
       showModal('Error', 'Could not reject listing: ' + error.message, 'error')
     } finally { setLoadingListing(null) }

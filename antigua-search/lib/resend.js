@@ -281,6 +281,61 @@ export async function sendListingApprovalEmail({ business_name, category, parish
   })
 }
 
+// ─── SCENARIO 1D: Listing rejected — notify submitter ────────────────────────
+
+export async function sendListingRejectionEmail({ business_name, contact_email, contact_name }) {
+  if (!contact_email) return { success: false, error: 'No contact email' }
+
+  const html = `
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+      ${emailHeader('Listing Not Approved', 'AntiguaSearch.com')}
+      <div style="padding: 30px; background: #ffffff;">
+        <h2 style="color: #1f2937; margin-top: 0;">Hi ${contact_name || 'there'},</h2>
+        <p style="color: #4b5563; line-height: 1.6;">
+          Thank you for submitting <strong>${business_name}</strong> to AntiguaSearch.com.
+          After reviewing your submission, we're unable to approve this listing at this time.
+        </p>
+
+        <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 20px; margin: 24px 0;">
+          <h3 style="color: #991b1b; margin-top: 0;">Common reasons listings are not approved</h3>
+          <ul style="color: #7f1d1d; line-height: 1.8; padding-left: 20px; margin: 0;">
+            <li>The business is not physically located in Antigua &amp; Barbuda</li>
+            <li>The submission appears to be a service, product, or individual rather than a registered local business</li>
+            <li>Insufficient information was provided to verify the business</li>
+            <li>A listing for this business already exists in our directory</li>
+          </ul>
+        </div>
+
+        <p style="color: #4b5563; line-height: 1.6;">
+          AntiguaSearch.com is a local business directory exclusively for businesses operating in
+          Antigua and Barbuda. We review all submissions to ensure the quality and accuracy of
+          our listings for visitors and residents alike.
+        </p>
+
+        <p style="color: #4b5563; line-height: 1.6;">
+          If you believe this decision was made in error or would like to provide additional
+          information, please reply to this email or contact us at
+          <a href="mailto:${ADMIN_EMAIL}" style="color: #318DD0;">${ADMIN_EMAIL}</a>.
+        </p>
+
+        <div style="text-align: center; margin: 30px 0;">
+          <a href="${SITE_URL}/add-listing"
+             style="background: #318DD0; color: white; padding: 14px 32px; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 16px; display: inline-block;">
+            Submit a Different Listing →
+          </a>
+        </div>
+      </div>
+      ${emailFooter()}
+    </div>
+  `
+
+  return sendEmail({
+    to: contact_email,
+    subject: `Your listing submission — ${business_name}`,
+    html
+  })
+}
+
 // ─── SCENARIO 2: Claim approved — notify owner ───────────────────────────────
 
 export async function sendClaimApprovalEmail({ business_name, category, parish, user_email, listing_slug }) {
