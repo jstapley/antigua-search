@@ -1,7 +1,7 @@
 // lib/constants.js
 // ⭐ SINGLE SOURCE OF TRUTH: Update this number once, it applies everywhere
 
-export const MONTHLY_VISITOR_COUNT = 3806
+export const MONTHLY_VISITOR_COUNT = 4366
 
 export const SITE_BRANDING = {
   name: 'ANTIGUA & BARBUDA',

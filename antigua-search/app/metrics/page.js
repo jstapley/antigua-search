@@ -4,79 +4,78 @@ import { useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
-import { MONTHLY_VISITOR_COUNT } from '@/lib/constants'
 
 export default function MetricsDashboard() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
-  // October 2026 - 30-day trend data
+  // November 2026 - 30-day trend data
   const trendData = [
-    { date: '1 Oct', users: 140 },
-    { date: '2 Oct', users: 141 },
-    { date: '3 Oct', users: 91 },
-    { date: '4 Oct', users: 106 },
-    { date: '5 Oct', users: 131 },
-    { date: '6 Oct', users: 129 },
-    { date: '7 Oct', users: 156 },
-    { date: '8 Oct', users: 167 },
-    { date: '9 Oct', users: 121 },
-    { date: '10 Oct', users: 106 },
-    { date: '11 Oct', users: 105 },
-    { date: '12 Oct', users: 140 },
-    { date: '13 Oct', users: 140 },
-    { date: '14 Oct', users: 150 },
-    { date: '15 Oct', users: 134 },
-    { date: '16 Oct', users: 142 },
-    { date: '17 Oct', users: 98 },
-    { date: '18 Oct', users: 110 },
-    { date: '19 Oct', users: 158 },
-    { date: '20 Oct', users: 158 },
-    { date: '21 Oct', users: 144 },
-    { date: '22 Oct', users: 90 },
-    { date: '23 Oct', users: 135 },
-    { date: '24 Oct', users: 106 },
-    { date: '25 Oct', users: 98 },
-    { date: '26 Oct', users: 143 },
-    { date: '27 Oct', users: 161 },
-    { date: '28 Oct', users: 130 },
-    { date: '29 Oct', users: 125 },
-    { date: '30 Oct', users: 118 },
+    { date: '1 Nov', users: 134 },
+    { date: '2 Nov', users: 127 },
+    { date: '3 Nov', users: 166 },
+    { date: '4 Nov', users: 165 },
+    { date: '5 Nov', users: 171 },
+    { date: '6 Nov', users: 145 },
+    { date: '7 Nov', users: 126 },
+    { date: '8 Nov', users: 138 },
+    { date: '9 Nov', users: 151 },
+    { date: '10 Nov', users: 148 },
+    { date: '11 Nov', users: 221 },
+    { date: '12 Nov', users: 146 },
+    { date: '13 Nov', users: 122 },
+    { date: '14 Nov', users: 129 },
+    { date: '15 Nov', users: 132 },
+    { date: '16 Nov', users: 163 },
+    { date: '17 Nov', users: 151 },
+    { date: '18 Nov', users: 132 },
+    { date: '19 Nov', users: 156 },
+    { date: '20 Nov', users: 163 },
+    { date: '21 Nov', users: 125 },
+    { date: '22 Nov', users: 138 },
+    { date: '23 Nov', users: 260 },
+    { date: '24 Nov', users: 169 },
+    { date: '25 Nov', users: 177 },
+    { date: '26 Nov', users: 169 },
+    { date: '27 Nov', users: 164 },
+    { date: '28 Nov', users: 147 },
+    { date: '29 Nov', users: 145 },
+    { date: '30 Nov', users: 186 },
   ]
 
-  // Top countries - October 2026
+  // Top countries - November 2026
   const countries = [
-    { name: 'Antigua & Barbuda', sessions: 1789 },
-    { name: 'United States', sessions: 1025 },
-    { name: 'Singapore', sessions: 490 },
-    { name: 'United Kingdom', sessions: 364 },
-    { name: 'Canada', sessions: 185 },
+    { name: 'Antigua & Barbuda', sessions: 1874 },
+    { name: 'United States', sessions: 1277 },
+    { name: 'United Kingdom', sessions: 513 },
+    { name: 'Singapore', sessions: 460 },
+    { name: 'Canada', sessions: 294 },
   ]
 
-  // Top channels - October 2026
+  // Top channels - November 2026
   const channels = [
-    { name: 'Organic Search', sessions: 3344 },
-    { name: 'Direct', sessions: 1098 },
-    { name: 'AI Assistant', sessions: 77 },
-    { name: 'Unassigned', sessions: 24 },
-    { name: 'Organic Social', sessions: 10 },
+    { name: 'Organic Search', sessions: 4025 },
+    { name: 'Direct', sessions: 1368 },
+    { name: 'AI Assistant', sessions: 93 },
+    { name: 'Unassigned', sessions: 21 },
+    { name: 'Referral', sessions: 20 },
   ]
 
-  // Top blog posts - October 2026
+  // Top blog posts - November 2026
   const blogPosts = [
-    { title: 'Getting Around Antigua Without a Car', sessions: 203 },
-    { title: 'Shirley Heights Antigua: Complete Guide', sessions: 69 },
-    { title: 'Community First Credit Union Antigua', sessions: 62 },
-    { title: 'Banks in Antigua & Barbuda: Complete Guide', sessions: 57 },
-    { title: 'Social Security Antigua 2026: ABSSB Guide', sessions: 53 },
+    { title: 'Getting Around Antigua Without a Car', sessions: 204 },
+    { title: 'Antigua Taxi Guide: Rates, Apps & Airport 2026', sessions: 143 },
+    { title: 'Shirley Heights Antigua: Complete Guide', sessions: 139 },
+    { title: "New Year's Eve Antigua 2026: Events, Parties & Spots", sessions: 129 },
+    { title: 'Antigua Beaches Without a Car', sessions: 71 },
   ]
 
-  // Top listings - October 2026
+  // Top listings - November 2026
   const listings = [
-    { name: 'Antigua Plumbing and Hardware', sessions: 29 },
-    { name: 'Public Market Complex', sessions: 28 },
-    { name: "Shoul's Chief Store", sessions: 28 },
-    { name: 'Woods Urgent Care', sessions: 27 },
-    { name: 'Dews Pro Builders Ltd Lumberyard', sessions: 27 },
+    { name: 'Eastern Caribbean Amalgamated Bank', sessions: 79 },
+    { name: 'Eastern Caribbean Amalgamated Bank (Branch 2)', sessions: 37 },
+    { name: 'Public Market Complex', sessions: 34 },
+    { name: 'Woods Urgent Care', sessions: 34 },
+    { name: "Rocky's Duty Free Liquor Store", sessions: 31 },
   ]
 
   const maxCountry = Math.max(...countries.map(c => c.sessions))
@@ -144,26 +143,26 @@ export default function MetricsDashboard() {
           <p className="text-xl text-white/90 max-w-2xl mb-2">
             Real-time data showing thousands of visitors discovering businesses in Antigua & Barbuda every month. See why businesses choose to advertise with us.
           </p>
-          <p className="text-white/70 text-sm mb-8">Report period: October 1 – October 31, 2026</p>
+          <p className="text-white/70 text-sm mb-8">Report period: November 1 – November 30, 2026</p>
 
           {/* Key Metrics */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-12">
             <div className="bg-white/10 backdrop-blur rounded-lg p-6 border border-white/20">
-              <div className="text-white/80 text-sm font-medium mb-2">Active Users (October)</div>
-              <div className="text-4xl font-bold">3,806</div>
-              <div className="text-red-200 text-sm mt-2">↓ 4.1% decrease</div>
+              <div className="text-white/80 text-sm font-medium mb-2">Active Users (November)</div>
+              <div className="text-4xl font-bold">4,366</div>
+              <div className="text-green-300 text-sm mt-2">↑ 14.7% increase</div>
             </div>
 
             <div className="bg-white/10 backdrop-blur rounded-lg p-6 border border-white/20">
               <div className="text-white/80 text-sm font-medium mb-2">Total Sessions</div>
-              <div className="text-4xl font-bold">4,592</div>
-              <div className="text-red-200 text-sm mt-2">↓ 1.9% decrease</div>
+              <div className="text-4xl font-bold">5,511</div>
+              <div className="text-green-300 text-sm mt-2">↑ 20.2% increase</div>
             </div>
 
             <div className="bg-white/10 backdrop-blur rounded-lg p-6 border border-white/20">
               <div className="text-white/80 text-sm font-medium mb-2">New Users</div>
-              <div className="text-4xl font-bold">3,701</div>
-              <div className="text-red-200 text-sm mt-2">↓ 4.1% decrease</div>
+              <div className="text-4xl font-bold">4,349</div>
+              <div className="text-green-300 text-sm mt-2">↑ 17.5% increase</div>
             </div>
           </div>
         </div>
@@ -174,7 +173,7 @@ export default function MetricsDashboard() {
 
         {/* 30-Day Trend */}
         <div className="bg-white rounded-lg shadow-md p-6 md:p-8 mb-8">
-          <h2 className="text-2xl font-bold text-gray-900 mb-6">October Active Users Trend</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mb-6">November Active Users Trend</h2>
           <ResponsiveContainer width="100%" height={350}>
             <BarChart data={trendData}>
               <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
@@ -200,7 +199,7 @@ export default function MetricsDashboard() {
               />
             </BarChart>
           </ResponsiveContainer>
-          <p className="text-gray-600 text-sm mt-4">Consistent performance throughout October, opening at 140 users on October 1st, peaking at 167 on October 8th, with a brief dip to 90 on October 22nd, before closing the month with a strong 158-user run across October 19th–20th and finishing at 118 on October 30th.</p>
+          <p className="text-gray-600 text-sm mt-4">Strong growth throughout November, opening at 134 users on November 1st, with two notable spikes — 221 on November 11th and a monthly peak of 260 on November 23rd — before closing with a solid 186 on November 30th, up 14.7% over October.</p>
         </div>
 
         {/* Two Column Grid */}
@@ -308,7 +307,7 @@ export default function MetricsDashboard() {
         {/* CTA Section */}
         <div className="bg-gradient-to-r from-brand-600 to-blue-600 rounded-lg shadow-lg p-8 md:p-12 text-white text-center">
           <h2 className="text-3xl md:text-4xl font-bold mb-4">
-            Reach 3,800+ Active Users Monthly
+            Reach 4,300+ Active Users Monthly
           </h2>
           <p className="text-lg text-white/90 max-w-2xl mx-auto mb-8">
             Your business could be featured in front of thousands of potential customers searching for services in Antigua & Barbuda every single day.
@@ -338,18 +337,18 @@ export default function MetricsDashboard() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-12">
           <div className="bg-white rounded-lg shadow-md p-6">
             <h4 className="text-sm font-semibold text-gray-500 uppercase mb-2">Engagement Rate</h4>
-            <p className="text-3xl font-bold text-gray-900">43.27%</p>
+            <p className="text-3xl font-bold text-gray-900">42.86%</p>
             <p className="text-sm text-gray-600 mt-2">Visitors actively engage with business listings and content</p>
           </div>
           <div className="bg-white rounded-lg shadow-md p-6">
             <h4 className="text-sm font-semibold text-gray-500 uppercase mb-2">Avg. Views Per User</h4>
-            <p className="text-3xl font-bold text-gray-900">1.7</p>
+            <p className="text-3xl font-bold text-gray-900">1.73</p>
             <p className="text-sm text-gray-600 mt-2">Users browse multiple listings and pages per visit</p>
           </div>
           <div className="bg-white rounded-lg shadow-md p-6">
             <h4 className="text-sm font-semibold text-gray-500 uppercase mb-2">Bounce Rate</h4>
-            <p className="text-3xl font-bold text-gray-900">56.73%</p>
-            <p className="text-sm text-gray-600 mt-2">Down 3.2% this month alongside improved engagement</p>
+            <p className="text-3xl font-bold text-gray-900">57.14%</p>
+            <p className="text-sm text-gray-600 mt-2">Sessions up 20.2% month-over-month with strong organic growth</p>
           </div>
         </div>
       </div>
