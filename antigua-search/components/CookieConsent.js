@@ -1,24 +1,44 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import Link from 'next/link'
+
+const CONSENT_KEY = 'antiguasearch_cookie_consent'
 
 export default function CookieConsent() {
   const [visible, setVisible] = useState(false)
 
   useEffect(() => {
     try {
-      const dismissed = localStorage.getItem('cookie_notice_dismissed')
-      if (!dismissed) {
+      const saved = localStorage.getItem(CONSENT_KEY)
+      if (!saved) {
         const timer = setTimeout(() => setVisible(true), 1000)
         return () => clearTimeout(timer)
       }
     } catch (e) {}
   }, [])
 
-  const dismiss = () => {
+  const updateGAConsent = (granted) => {
+    if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
+      window.gtag('consent', 'update', {
+        analytics_storage: granted ? 'granted' : 'denied',
+      })
+    }
+  }
+
+  const acceptAll = () => {
     try {
-      localStorage.setItem('cookie_notice_dismissed', 'true')
+      localStorage.setItem(CONSENT_KEY, 'all')
     } catch (e) {}
+    updateGAConsent(true)
+    setVisible(false)
+  }
+
+  const necessaryOnly = () => {
+    try {
+      localStorage.setItem(CONSENT_KEY, 'necessary')
+    } catch (e) {}
+    updateGAConsent(false)
     setVisible(false)
   }
 
@@ -34,17 +54,25 @@ export default function CookieConsent() {
               <h3 className="font-bold text-white text-base">We use cookies</h3>
             </div>
             <p className="text-gray-300 text-sm leading-relaxed">
-              AntiguaSearch.com uses cookies to analyse site traffic and improve your experience.
-              By continuing to use this site you agree to our use of cookies.
-              <a href="/privacy" className="text-brand-400 hover:text-brand-300 underline ml-1">Learn more</a>
+              AntiguaSearch.com uses necessary cookies to operate the site, and optional analytics cookies to improve your experience.
+              See our{' '}
+              <Link href="/cookie-policy" className="text-brand-400 hover:text-brand-300 underline">Cookie Policy</Link>
+              {' '}and{' '}
+              <Link href="/privacy-policy" className="text-brand-400 hover:text-brand-300 underline">Privacy Policy</Link>.
             </p>
           </div>
-          <div className="flex-shrink-0 w-full md:w-auto">
+          <div className="flex-shrink-0 w-full md:w-auto flex flex-col sm:flex-row md:flex-col gap-2 min-w-[180px]">
             <button
-              onClick={dismiss}
-              className="w-full md:w-auto px-8 py-3 rounded-xl font-semibold text-sm bg-brand-600 hover:bg-brand-500 text-white transition whitespace-nowrap"
+              onClick={acceptAll}
+              className="w-full px-6 py-3 rounded-xl font-semibold text-sm bg-brand-600 hover:bg-brand-500 text-white transition whitespace-nowrap"
             >
-              Got it
+              Accept All
+            </button>
+            <button
+              onClick={necessaryOnly}
+              className="w-full px-6 py-3 rounded-xl font-semibold text-sm bg-gray-700 hover:bg-gray-600 text-white transition whitespace-nowrap"
+            >
+              Necessary Only
             </button>
           </div>
         </div>

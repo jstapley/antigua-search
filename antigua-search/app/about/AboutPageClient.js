@@ -422,8 +422,14 @@ export default function AboutPageClient() {
             </div>
           </div>
 
-          <div className="border-t border-gray-800 pt-6 md:pt-8 text-center text-gray-400 text-sm">
-            <p>© 2026 AntiguaSearch.com - All rights reserved</p>
+          <div className="border-t border-gray-800 pt-6 md:pt-8 text-center">
+            <p className="text-gray-400 text-sm">© 2026 Stapley Inc. t/a AntiguaSearch. All rights reserved.</p>
+            <div className="flex flex-wrap justify-center gap-4 md:gap-6 mt-3 text-xs text-gray-500">
+              <Link href="/privacy-policy" className="hover:text-white transition">Privacy Policy</Link>
+              <Link href="/terms" className="hover:text-white transition">Terms &amp; Conditions</Link>
+              <Link href="/cookie-policy" className="hover:text-white transition">Cookie Policy</Link>
+              <a href="mailto:privacy@antiguasearch.com?subject=Data Request" className="hover:text-white transition">Data Request</a>
+            </div>
           </div>
         </div>
       </footer>

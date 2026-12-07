@@ -10,6 +10,7 @@ export default function SignupPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [fullName, setFullName] = useState('')
+  const [consentGiven, setConsentGiven] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const router = useRouter()
@@ -19,6 +20,12 @@ export default function SignupPage() {
     e.preventDefault()
     setError('')
     setLoading(true)
+
+    if (!consentGiven) {
+      setError('Please tick the consent checkbox to create an account.')
+      setLoading(false)
+      return
+    }
 
     if (password.length < 6) {
       setError('Password must be at least 6 characters')
@@ -116,6 +123,25 @@ export default function SignupPage() {
                 placeholder="••••••••"
               />
               <p className="text-xs md:text-sm text-gray-500 mt-1">Must be at least 6 characters</p>
+            </div>
+
+            {/* DPA consent checkbox */}
+            <div>
+              <label className="flex items-start gap-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={consentGiven}
+                  onChange={(e) => setConsentGiven(e.target.checked)}
+                  required
+                  className="mt-1 w-5 h-5 text-brand-600 border-2 border-gray-300 rounded focus:ring-2 focus:ring-brand-600 shrink-0"
+                />
+                <span className="text-sm text-gray-700">
+                  I consent to Stapley Inc. t/a AntiguaSearch collecting and storing my personal information to manage my account, in accordance with their{' '}
+                  <a href="/privacy-policy" className="text-brand-600 hover:underline font-medium" target="_blank" rel="noopener noreferrer">
+                    Privacy Policy
+                  </a>. *
+                </span>
+              </label>
             </div>
 
             <button

@@ -37,6 +37,7 @@ export default function AddListingPage() {
   const [uploadingImage, setUploadingImage] = useState(false)
   const [success, setSuccess] = useState(false)
   const [error, setError] = useState('')
+  const [consentGiven, setConsentGiven] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   const [categories, setCategories] = useState([])
@@ -250,8 +251,15 @@ export default function AddListingPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    setLoading(true)
     setError('')
+
+    if (!consentGiven) {
+      setError('Please tick the consent checkbox before submitting your listing.')
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+      return
+    }
+
+    setLoading(true)
 
     try {
       let imageUrl = null
@@ -859,6 +867,25 @@ export default function AddListingPage() {
                   className="w-full px-3 md:px-4 py-2.5 md:py-3 border-2 border-gray-200 rounded-lg focus:border-brand-600 focus:outline-none text-sm md:text-base" />
               </div>
             </div>
+          </div>
+
+          {/* DPA consent checkbox */}
+          <div className="border-t-2 border-gray-200 pt-6">
+            <label className="flex items-start gap-3 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={consentGiven}
+                onChange={(e) => setConsentGiven(e.target.checked)}
+                required
+                className="mt-1 w-5 h-5 text-brand-600 border-2 border-gray-300 rounded focus:ring-2 focus:ring-brand-600 shrink-0"
+              />
+              <span className="text-sm text-gray-700">
+                I consent to Stapley Inc. t/a AntiguaSearch collecting and storing my personal information to publish and manage my business listing, in accordance with their{' '}
+                <a href="/privacy-policy" className="text-brand-600 hover:underline font-medium" target="_blank" rel="noopener noreferrer">
+                  Privacy Policy
+                </a>. *
+              </span>
+            </label>
           </div>
 
           {/* Submit Button */}

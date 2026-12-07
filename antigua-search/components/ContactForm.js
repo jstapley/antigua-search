@@ -10,7 +10,8 @@ export default function ContactForm({ defaultSubject = '' }) {
     phone: '',
     subject: defaultSubject,
     message: '',
-    businessInquiry: false
+    businessInquiry: false,
+    consentGiven: false
   })
   
   const [status, setStatus] = useState({
@@ -33,6 +34,11 @@ export default function ContactForm({ defaultSubject = '' }) {
   const handleSubmit = async (e) => {
     e.preventDefault()
 
+    if (!formData.consentGiven) {
+      setStatus({ submitting: false, submitted: false, error: 'Please tick the consent checkbox before submitting.' })
+      return
+    }
+
     if (!turnstileToken) {
       setStatus({ submitting: false, submitted: false, error: 'Please complete the security check.' })
       return
@@ -50,7 +56,7 @@ export default function ContactForm({ defaultSubject = '' }) {
       if (!response.ok) throw new Error('Failed to submit form')
 
       setStatus({ submitting: false, submitted: true, error: null })
-      setFormData({ name: '', email: '', phone: '', subject: defaultSubject, message: '', businessInquiry: false })
+      setFormData({ name: '', email: '', phone: '', subject: defaultSubject, message: '', businessInquiry: false, consentGiven: false })
       setTurnstileToken(null)
       turnstileRef.current?.reset()
 
@@ -100,6 +106,26 @@ export default function ContactForm({ defaultSubject = '' }) {
             <input type="checkbox" name="businessInquiry" checked={formData.businessInquiry} onChange={handleChange}
               className="mt-1 w-5 h-5 text-brand-600 border-2 border-gray-300 rounded focus:ring-2 focus:ring-brand-600" />
             <span className="text-sm text-gray-700">This is a business inquiry (listing your business, advertising, partnerships)</span>
+          </label>
+        </div>
+
+        {/* DPA consent checkbox */}
+        <div className="mb-6">
+          <label className="flex items-start gap-3 cursor-pointer">
+            <input
+              type="checkbox"
+              name="consentGiven"
+              checked={formData.consentGiven}
+              onChange={handleChange}
+              required
+              className="mt-1 w-5 h-5 text-brand-600 border-2 border-gray-300 rounded focus:ring-2 focus:ring-brand-600 shrink-0"
+            />
+            <span className="text-sm text-gray-700">
+              I consent to Stapley Inc. t/a AntiguaSearch collecting and storing my personal information to respond to my enquiry, in accordance with their{' '}
+              <a href="/privacy-policy" className="text-brand-600 hover:underline font-medium" target="_blank" rel="noopener noreferrer">
+                Privacy Policy
+              </a>. *
+            </span>
           </label>
         </div>
 
