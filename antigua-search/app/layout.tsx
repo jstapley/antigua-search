@@ -95,6 +95,13 @@ export default function RootLayout({
           }}
         />
 
+        {/* Cloudflare Web Analytics — cookieless, counts all visitors */}
+        <script
+          type="module"
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon='{"token": "761906eb34ea4065af15eef2826e1804"}'
+        />
+
         {/* Service Worker Registration */}
         <script
           dangerouslySetInnerHTML={{

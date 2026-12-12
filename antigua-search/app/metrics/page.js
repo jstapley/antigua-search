@@ -1,85 +1,58 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 
+function formatDate(dateStr) {
+  const d = new Date(dateStr)
+  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+}
+
+function formatMonth(dateStr) {
+  const d = new Date(dateStr)
+  return d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })
+}
+
 export default function MetricsDashboard() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [data, setData] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
 
-  // November 2026 - 30-day trend data
-  const trendData = [
-    { date: '1 Nov', users: 134 },
-    { date: '2 Nov', users: 127 },
-    { date: '3 Nov', users: 166 },
-    { date: '4 Nov', users: 165 },
-    { date: '5 Nov', users: 171 },
-    { date: '6 Nov', users: 145 },
-    { date: '7 Nov', users: 126 },
-    { date: '8 Nov', users: 138 },
-    { date: '9 Nov', users: 151 },
-    { date: '10 Nov', users: 148 },
-    { date: '11 Nov', users: 221 },
-    { date: '12 Nov', users: 146 },
-    { date: '13 Nov', users: 122 },
-    { date: '14 Nov', users: 129 },
-    { date: '15 Nov', users: 132 },
-    { date: '16 Nov', users: 163 },
-    { date: '17 Nov', users: 151 },
-    { date: '18 Nov', users: 132 },
-    { date: '19 Nov', users: 156 },
-    { date: '20 Nov', users: 163 },
-    { date: '21 Nov', users: 125 },
-    { date: '22 Nov', users: 138 },
-    { date: '23 Nov', users: 260 },
-    { date: '24 Nov', users: 169 },
-    { date: '25 Nov', users: 177 },
-    { date: '26 Nov', users: 169 },
-    { date: '27 Nov', users: 164 },
-    { date: '28 Nov', users: 147 },
-    { date: '29 Nov', users: 145 },
-    { date: '30 Nov', users: 186 },
-  ]
+  useEffect(() => {
+    fetch('/api/cf-analytics?days=30')
+      .then(r => r.json())
+      .then(d => {
+        if (d.error) throw new Error(d.error)
+        setData(d)
+      })
+      .catch(e => setError(e.message))
+      .finally(() => setLoading(false))
+  }, [])
 
-  // Top countries - November 2026
-  const countries = [
-    { name: 'Antigua & Barbuda', sessions: 1874 },
-    { name: 'United States', sessions: 1277 },
-    { name: 'United Kingdom', sessions: 513 },
-    { name: 'Singapore', sessions: 460 },
-    { name: 'Canada', sessions: 294 },
-  ]
+  const trendData = data?.trend?.map(d => ({
+    date: formatDate(d.date),
+    users: d.visits,
+  })) || []
 
-  // Top channels - November 2026
-  const channels = [
-    { name: 'Organic Search', sessions: 4025 },
-    { name: 'Direct', sessions: 1368 },
-    { name: 'AI Assistant', sessions: 93 },
-    { name: 'Unassigned', sessions: 21 },
-    { name: 'Referral', sessions: 20 },
-  ]
+  const totalVisits = data?.totals?.visits ?? 0
+  const countries = data?.countries ?? []
+  const channels = data?.channels ?? []
+  const blogPosts = data?.blogPosts ?? []
+  const listings = data?.listings ?? []
+  const maxCountry = Math.max(...countries.map(c => c.visits), 1)
+  const maxChannel = Math.max(...channels.map(c => c.visits), 1)
 
-  // Top blog posts - November 2026
-  const blogPosts = [
-    { title: 'Getting Around Antigua Without a Car', sessions: 204 },
-    { title: 'Antigua Taxi Guide: Rates, Apps & Airport 2026', sessions: 143 },
-    { title: 'Shirley Heights Antigua: Complete Guide', sessions: 139 },
-    { title: "New Year's Eve Antigua 2026: Events, Parties & Spots", sessions: 129 },
-    { title: 'Antigua Beaches Without a Car', sessions: 71 },
-  ]
+  const periodLabel = data
+    ? `${formatDate(data.period.start)} – ${formatDate(data.period.end)}, ${new Date(data.period.end).getFullYear()}`
+    : 'Last 30 days'
 
-  // Top listings - November 2026
-  const listings = [
-    { name: 'Eastern Caribbean Amalgamated Bank', sessions: 79 },
-    { name: 'Eastern Caribbean Amalgamated Bank (Branch 2)', sessions: 37 },
-    { name: 'Public Market Complex', sessions: 34 },
-    { name: 'Woods Urgent Care', sessions: 34 },
-    { name: "Rocky's Duty Free Liquor Store", sessions: 31 },
-  ]
-
-  const maxCountry = Math.max(...countries.map(c => c.sessions))
-  const maxChannel = Math.max(...channels.map(c => c.sessions))
+  const pctChange = data?.pctChange
+  const pctLabel = pctChange !== null && pctChange !== undefined
+    ? `${pctChange > 0 ? '↑' : '↓'} ${Math.abs(pctChange)}% vs prior period`
+    : null
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -136,33 +109,61 @@ export default function MetricsDashboard() {
         </div>
       </header>
 
-      {/* Hero Section */}
+      {/* Hero */}
       <div className="bg-gradient-to-br from-brand-700 via-brand-600 to-blue-600 text-white py-16 md:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h1 className="text-4xl md:text-5xl font-extrabold mb-4">AntiguaSearch Traffic & Metrics</h1>
           <p className="text-xl text-white/90 max-w-2xl mb-2">
-            Real-time data showing thousands of visitors discovering businesses in Antigua & Barbuda every month. See why businesses choose to advertise with us.
+            Real-time data showing visitors discovering businesses in Antigua & Barbuda every month. See why businesses choose to advertise with us.
           </p>
-          <p className="text-white/70 text-sm mb-8">Report period: November 1 – November 30, 2026</p>
+          <p className="text-white/70 text-sm mb-8">
+            Report period: {periodLabel} · Powered by Cloudflare Web Analytics (cookieless — counts all visitors)
+          </p>
 
           {/* Key Metrics */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-12">
             <div className="bg-white/10 backdrop-blur rounded-lg p-6 border border-white/20">
-              <div className="text-white/80 text-sm font-medium mb-2">Active Users (November)</div>
-              <div className="text-4xl font-bold">4,366</div>
-              <div className="text-green-300 text-sm mt-2">↑ 14.7% increase</div>
+              <div className="text-white/80 text-sm font-medium mb-2">Total Visits (30 days)</div>
+              {loading ? (
+                <div className="h-10 w-28 bg-white/20 rounded animate-pulse" />
+              ) : (
+                <>
+                  <div className="text-4xl font-bold">{totalVisits.toLocaleString()}</div>
+                  {pctLabel && (
+                    <div className={`text-sm mt-2 ${parseFloat(data.pctChange) >= 0 ? 'text-green-300' : 'text-red-300'}`}>
+                      {pctLabel}
+                    </div>
+                  )}
+                </>
+              )}
             </div>
 
             <div className="bg-white/10 backdrop-blur rounded-lg p-6 border border-white/20">
-              <div className="text-white/80 text-sm font-medium mb-2">Total Sessions</div>
-              <div className="text-4xl font-bold">5,511</div>
-              <div className="text-green-300 text-sm mt-2">↑ 20.2% increase</div>
+              <div className="text-white/80 text-sm font-medium mb-2">Top Country</div>
+              {loading ? (
+                <div className="h-10 w-36 bg-white/20 rounded animate-pulse" />
+              ) : (
+                <>
+                  <div className="text-3xl font-bold">{countries[0]?.name ?? '—'}</div>
+                  {countries[0] && (
+                    <div className="text-green-300 text-sm mt-2">{countries[0].visits.toLocaleString()} visits</div>
+                  )}
+                </>
+              )}
             </div>
 
             <div className="bg-white/10 backdrop-blur rounded-lg p-6 border border-white/20">
-              <div className="text-white/80 text-sm font-medium mb-2">New Users</div>
-              <div className="text-4xl font-bold">4,349</div>
-              <div className="text-green-300 text-sm mt-2">↑ 17.5% increase</div>
+              <div className="text-white/80 text-sm font-medium mb-2">Top Traffic Source</div>
+              {loading ? (
+                <div className="h-10 w-36 bg-white/20 rounded animate-pulse" />
+              ) : (
+                <>
+                  <div className="text-3xl font-bold">{channels[0]?.name ?? '—'}</div>
+                  {channels[0] && (
+                    <div className="text-green-300 text-sm mt-2">{channels[0].visits.toLocaleString()} visits</div>
+                  )}
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -171,35 +172,35 @@ export default function MetricsDashboard() {
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
 
+        {error && (
+          <div className="mb-8 p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
+            Could not load live data: {error}. Install the Cloudflare beacon to start tracking.
+          </div>
+        )}
+
         {/* 30-Day Trend */}
         <div className="bg-white rounded-lg shadow-md p-6 md:p-8 mb-8">
-          <h2 className="text-2xl font-bold text-gray-900 mb-6">November Active Users Trend</h2>
-          <ResponsiveContainer width="100%" height={350}>
-            <BarChart data={trendData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-              <XAxis
-                dataKey="date"
-                stroke="#6b7280"
-                style={{ fontSize: '11px' }}
-                interval={1}
-              />
-              <YAxis stroke="#6b7280" />
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: '#fff',
-                  border: '1px solid #e5e7eb',
-                  borderRadius: '8px'
-                }}
-              />
-              <Bar
-                dataKey="users"
-                fill="#2563eb"
-                label={{ position: 'top', fill: '#1f2937', fontSize: 11, fontWeight: 500 }}
-                radius={[6, 6, 0, 0]}
-              />
-            </BarChart>
-          </ResponsiveContainer>
-          <p className="text-gray-600 text-sm mt-4">Strong growth throughout November, opening at 134 users on November 1st, with two notable spikes — 221 on November 11th and a monthly peak of 260 on November 23rd — before closing with a solid 186 on November 30th, up 14.7% over October.</p>
+          <h2 className="text-2xl font-bold text-gray-900 mb-6">30-Day Visitor Trend</h2>
+          {loading ? (
+            <div className="h-[350px] bg-gray-100 rounded animate-pulse" />
+          ) : trendData.length > 0 ? (
+            <ResponsiveContainer width="100%" height={350}>
+              <BarChart data={trendData}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                <XAxis dataKey="date" stroke="#6b7280" style={{ fontSize: '11px' }} interval={1} />
+                <YAxis stroke="#6b7280" />
+                <Tooltip contentStyle={{ backgroundColor: '#fff', border: '1px solid #e5e7eb', borderRadius: '8px' }} />
+                <Bar dataKey="users" fill="#2563eb" label={{ position: 'top', fill: '#1f2937', fontSize: 11, fontWeight: 500 }} radius={[6, 6, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          ) : (
+            <div className="h-[350px] flex items-center justify-center text-gray-400 text-sm">
+              No data yet — install the Cloudflare beacon to start tracking
+            </div>
+          )}
+          <p className="text-gray-500 text-xs mt-4">
+            Cookieless analytics via Cloudflare — all visitors counted regardless of cookie consent.
+          </p>
         </div>
 
         {/* Two Column Grid */}
@@ -207,60 +208,66 @@ export default function MetricsDashboard() {
 
           {/* Top Countries */}
           <div className="bg-white rounded-lg shadow-md p-6 md:p-8">
-            <h3 className="text-xl font-bold text-gray-900 mb-6">Top 5 Countries</h3>
-            <div className="space-y-4">
-              {countries.map((country, idx) => (
-                <div key={idx} className="flex items-center justify-between">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-3 mb-2">
-                      <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center text-sm font-bold text-brand-600">
-                        {idx + 1}
+            <h3 className="text-xl font-bold text-gray-900 mb-6">Top Countries</h3>
+            {loading ? (
+              <div className="space-y-4">{[...Array(5)].map((_, i) => <div key={i} className="h-10 bg-gray-100 rounded animate-pulse" />)}</div>
+            ) : countries.length > 0 ? (
+              <div className="space-y-4">
+                {countries.map((country, idx) => (
+                  <div key={idx} className="flex items-center justify-between">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-3 mb-2">
+                        <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center text-sm font-bold text-brand-600">
+                          {idx + 1}
+                        </div>
+                        <span className="font-medium text-gray-900">{country.name}</span>
                       </div>
-                      <span className="font-medium text-gray-900">{country.name}</span>
+                      <div className="ml-11 bg-gray-200 rounded-full h-2 overflow-hidden">
+                        <div className="bg-brand-600 h-full transition-all" style={{ width: `${(country.visits / maxCountry) * 100}%` }} />
+                      </div>
                     </div>
-                    <div className="ml-11 bg-gray-200 rounded-full h-2 overflow-hidden">
-                      <div
-                        className="bg-brand-600 h-full transition-all"
-                        style={{ width: `${(country.sessions / maxCountry) * 100}%` }}
-                      />
+                    <div className="text-right ml-4">
+                      <div className="font-bold text-gray-900">{country.visits.toLocaleString()}</div>
+                      <div className="text-xs text-gray-500">visits</div>
                     </div>
                   </div>
-                  <div className="text-right ml-4">
-                    <div className="font-bold text-gray-900">{country.sessions.toLocaleString()}</div>
-                    <div className="text-xs text-gray-500">sessions</div>
-                  </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-gray-400 text-sm">No data yet</p>
+            )}
           </div>
 
           {/* Top Channels */}
           <div className="bg-white rounded-lg shadow-md p-6 md:p-8">
-            <h3 className="text-xl font-bold text-gray-900 mb-6">Top 5 Traffic Channels</h3>
-            <div className="space-y-4">
-              {channels.map((channel, idx) => (
-                <div key={idx} className="flex items-center justify-between">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-3 mb-2">
-                      <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center text-sm font-bold text-brand-600">
-                        {idx + 1}
+            <h3 className="text-xl font-bold text-gray-900 mb-6">Traffic Channels</h3>
+            {loading ? (
+              <div className="space-y-4">{[...Array(5)].map((_, i) => <div key={i} className="h-10 bg-gray-100 rounded animate-pulse" />)}</div>
+            ) : channels.length > 0 ? (
+              <div className="space-y-4">
+                {channels.map((channel, idx) => (
+                  <div key={idx} className="flex items-center justify-between">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-3 mb-2">
+                        <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center text-sm font-bold text-brand-600">
+                          {idx + 1}
+                        </div>
+                        <span className="font-medium text-gray-900">{channel.name}</span>
                       </div>
-                      <span className="font-medium text-gray-900">{channel.name}</span>
+                      <div className="ml-11 bg-gray-200 rounded-full h-2 overflow-hidden">
+                        <div className="bg-brand-600 h-full transition-all" style={{ width: `${(channel.visits / maxChannel) * 100}%` }} />
+                      </div>
                     </div>
-                    <div className="ml-11 bg-gray-200 rounded-full h-2 overflow-hidden">
-                      <div
-                        className="bg-brand-600 h-full transition-all"
-                        style={{ width: `${(channel.sessions / maxChannel) * 100}%` }}
-                      />
+                    <div className="text-right ml-4">
+                      <div className="font-bold text-gray-900">{channel.visits.toLocaleString()}</div>
+                      <div className="text-xs text-gray-500">visits</div>
                     </div>
                   </div>
-                  <div className="text-right ml-4">
-                    <div className="font-bold text-gray-900">{channel.sessions.toLocaleString()}</div>
-                    <div className="text-xs text-gray-500">sessions</div>
-                  </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-gray-400 text-sm">No data yet</p>
+            )}
           </div>
         </div>
 
@@ -269,87 +276,72 @@ export default function MetricsDashboard() {
 
           {/* Top Blog Posts */}
           <div className="bg-white rounded-lg shadow-md p-6 md:p-8">
-            <h3 className="text-xl font-bold text-gray-900 mb-6">Top 5 Blog Posts</h3>
-            <div className="space-y-3">
-              {blogPosts.map((post, idx) => (
-                <div key={idx} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
-                  <div className="flex items-center gap-3 flex-1 min-w-0">
-                    <span className="w-8 h-8 bg-brand-600 text-white rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">
-                      {idx + 1}
-                    </span>
-                    <span className="text-sm text-gray-700 truncate">{post.title}</span>
+            <h3 className="text-xl font-bold text-gray-900 mb-6">Top Blog Posts</h3>
+            {loading ? (
+              <div className="space-y-3">{[...Array(5)].map((_, i) => <div key={i} className="h-12 bg-gray-100 rounded animate-pulse" />)}</div>
+            ) : blogPosts.length > 0 ? (
+              <div className="space-y-3">
+                {blogPosts.map((post, idx) => (
+                  <div key={idx} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
+                    <div className="flex items-center gap-3 flex-1 min-w-0">
+                      <span className="w-8 h-8 bg-brand-600 text-white rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">
+                        {idx + 1}
+                      </span>
+                      <span className="text-sm text-gray-700 truncate">{post.title}</span>
+                    </div>
+                    <span className="font-semibold text-brand-600 ml-2 flex-shrink-0">{post.visits}</span>
                   </div>
-                  <span className="font-semibold text-brand-600 ml-2 flex-shrink-0">{post.sessions}</span>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-gray-400 text-sm">No blog post data yet</p>
+            )}
           </div>
 
           {/* Top Listings */}
           <div className="bg-white rounded-lg shadow-md p-6 md:p-8">
-            <h3 className="text-xl font-bold text-gray-900 mb-6">Top 5 Business Listings</h3>
-            <div className="space-y-3">
-              {listings.map((listing, idx) => (
-                <div key={idx} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
-                  <div className="flex items-center gap-3 flex-1 min-w-0">
-                    <span className="w-8 h-8 bg-brand-600 text-white rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">
-                      {idx + 1}
-                    </span>
-                    <span className="text-sm text-gray-700 truncate">{listing.name}</span>
+            <h3 className="text-xl font-bold text-gray-900 mb-6">Top Business Listings</h3>
+            {loading ? (
+              <div className="space-y-3">{[...Array(5)].map((_, i) => <div key={i} className="h-12 bg-gray-100 rounded animate-pulse" />)}</div>
+            ) : listings.length > 0 ? (
+              <div className="space-y-3">
+                {listings.map((listing, idx) => (
+                  <div key={idx} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
+                    <div className="flex items-center gap-3 flex-1 min-w-0">
+                      <span className="w-8 h-8 bg-brand-600 text-white rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">
+                        {idx + 1}
+                      </span>
+                      <span className="text-sm text-gray-700 truncate">{listing.name}</span>
+                    </div>
+                    <span className="font-semibold text-brand-600 ml-2 flex-shrink-0">{listing.visits}</span>
                   </div>
-                  <span className="font-semibold text-brand-600 ml-2 flex-shrink-0">{listing.sessions}</span>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-gray-400 text-sm">No listing data yet</p>
+            )}
           </div>
         </div>
 
         {/* CTA Section */}
         <div className="bg-gradient-to-r from-brand-600 to-blue-600 rounded-lg shadow-lg p-8 md:p-12 text-white text-center">
           <h2 className="text-3xl md:text-4xl font-bold mb-4">
-            Reach 4,300+ Active Users Monthly
+            Reach {totalVisits > 0 ? `${totalVisits.toLocaleString()}+` : 'Thousands of'} Visitors Monthly
           </h2>
           <p className="text-lg text-white/90 max-w-2xl mx-auto mb-8">
-            Your business could be featured in front of thousands of potential customers searching for services in Antigua & Barbuda every single day.
+            Your business could be featured in front of potential customers searching for services in Antigua & Barbuda every single day.
           </p>
-
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link
-              href="/advertise?tier=featured"
-              className="bg-white text-brand-600 px-8 py-3 rounded-lg font-bold hover:bg-gray-100 transition inline-block"
-            >
+            <Link href="/advertise?tier=featured" className="bg-white text-brand-600 px-8 py-3 rounded-lg font-bold hover:bg-gray-100 transition inline-block">
               Upgrade to a featured listing today
             </Link>
-            <Link
-              href="/contact?subject=Featured%20Listing%20Inquiry"
-              className="bg-white/20 border-2 border-white text-white px-8 py-3 rounded-lg font-bold hover:bg-white/30 transition inline-block"
-            >
+            <Link href="/contact?subject=Featured%20Listing%20Inquiry" className="bg-white/20 border-2 border-white text-white px-8 py-3 rounded-lg font-bold hover:bg-white/30 transition inline-block">
               Learn More
             </Link>
           </div>
-
-          <p className="text-sm text-white/80 mt-6">
-            Featured listings get priority placement and appear in organic search results, driving more qualified leads to your business.
+          <p className="text-sm text-white/70 mt-6">
+            Traffic data provided by Cloudflare Web Analytics — cookieless, counts every visitor.
           </p>
-        </div>
-
-        {/* Bottom Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-12">
-          <div className="bg-white rounded-lg shadow-md p-6">
-            <h4 className="text-sm font-semibold text-gray-500 uppercase mb-2">Engagement Rate</h4>
-            <p className="text-3xl font-bold text-gray-900">42.86%</p>
-            <p className="text-sm text-gray-600 mt-2">Visitors actively engage with business listings and content</p>
-          </div>
-          <div className="bg-white rounded-lg shadow-md p-6">
-            <h4 className="text-sm font-semibold text-gray-500 uppercase mb-2">Avg. Views Per User</h4>
-            <p className="text-3xl font-bold text-gray-900">1.73</p>
-            <p className="text-sm text-gray-600 mt-2">Users browse multiple listings and pages per visit</p>
-          </div>
-          <div className="bg-white rounded-lg shadow-md p-6">
-            <h4 className="text-sm font-semibold text-gray-500 uppercase mb-2">Bounce Rate</h4>
-            <p className="text-3xl font-bold text-gray-900">57.14%</p>
-            <p className="text-sm text-gray-600 mt-2">Sessions up 20.2% month-over-month with strong organic growth</p>
-          </div>
         </div>
       </div>
     </div>
