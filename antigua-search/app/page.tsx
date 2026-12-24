@@ -95,20 +95,8 @@ export default async function HomePage() {
         `)
         .order('name'),
     
-    // Featured listings — direct query with Supabase relationship syntax (reliable)
-    supabase
-      .from('listings')
-      .select(`
-        *,
-        category:categories(name, icon_emoji),
-        parish:parishes(name)
-      `)
-      .eq('status', 'active')
-      .eq('is_featured', true)
-      .gt('featured_until', new Date().toISOString())
-      .order('featured_position', { ascending: true })
-      .order('created_at', { ascending: false })
-      .limit(6),
+    // Featured listings ordered by JH VIP redemption count (most perks claimed = top position)
+    supabase.rpc('get_featured_listings_by_vip_redemptions'),
     
     // Monthly visitors count (you can implement this later)
     Promise.resolve({ count: 2771 }), // Placeholder for now
