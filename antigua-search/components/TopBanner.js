@@ -22,6 +22,7 @@ async function getVisitCount() {
             orderBy: [date_ASC]
           ) {
             count
+            dimensions { date }
           }
         }
       }
@@ -39,8 +40,10 @@ async function getVisitCount() {
 
     if (!res.ok) return null
     const json = await res.json()
+    if (json.errors) return null
     const rows = json.data?.viewer?.accounts?.[0]?.daily || []
-    return rows.reduce((sum, r) => sum + r.count, 0)
+    const total = rows.reduce((sum, r) => sum + r.count, 0)
+    return total > 0 ? total : null
   } catch {
     return null
   }
