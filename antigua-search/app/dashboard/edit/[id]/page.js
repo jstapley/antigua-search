@@ -493,6 +493,13 @@ export default function EditListingPage({ params }) {
       })
     }
 
+    // Bust the static cache for this listing page
+    await fetch('/api/revalidate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ path: `/listing/${listing.slug}` })
+    })
+
     setSaving(false)
     showModal('Success!', 'Your listing has been updated successfully.', 'success', () => router.push('/dashboard'))
   }
