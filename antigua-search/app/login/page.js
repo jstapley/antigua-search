@@ -25,7 +25,8 @@ export default function LoginPage() {
       setError(error.message)
       setLoading(false)
     } else {
-      router.push('/dashboard')
+      const isAdminSubdomain = typeof window !== 'undefined' && window.location.hostname === 'admin.antiguasearch.com'
+      router.push(isAdminSubdomain ? '/dashboard/admin' : '/dashboard')
     }
   }
 
