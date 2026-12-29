@@ -12,8 +12,17 @@ import UpgradeToFeatured from '@/components/UpgradeToFeatured'
 import { useAuth } from '@/lib/AuthContext'
 import { supabase } from '@/lib/supabase'
 
+function getMenuLabel(categoryName) {
+  const name = categoryName?.toLowerCase() || ''
+  if (name.includes('restaurant') || name.includes('food') || name.includes('dining') || name.includes('bar') || name.includes('cafe') || name.includes('café')) {
+    return 'Menu'
+  }
+  return 'Brochure'
+}
+
 export default function ListingDetailClient({ listing, isClaimed, relatedListings }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [menuLightboxOpen, setMenuLightboxOpen] = useState(false)
   const { user } = useAuth()
   const [isOwner, setIsOwner] = useState(false)
 
@@ -196,6 +205,60 @@ export default function ListingDetailClient({ listing, isClaimed, relatedListing
                 <div className="prose prose-sm md:prose-lg max-w-none text-gray-600">
                   <p className="whitespace-pre-line text-sm md:text-base">{listing.description}</p>
                 </div>
+              </div>
+            )}
+
+            {/* Menu / Brochure */}
+            {listing.featured && listing.menu_file_url && (
+              <div className="mb-8">
+                <h2 className="text-xl md:text-2xl font-bold text-gray-900 mb-4">
+                  {getMenuLabel(listing.category?.name)}
+                </h2>
+                {listing.menu_file_type === 'image' ? (
+                  <>
+                    <div
+                      className="cursor-zoom-in rounded-xl overflow-hidden border border-gray-200 hover:shadow-lg transition"
+                      onClick={() => setMenuLightboxOpen(true)}
+                    >
+                      <img src={listing.menu_file_url} alt={getMenuLabel(listing.category?.name)}
+                        className="w-full object-contain max-h-96" />
+                      <p className="text-center text-sm text-gray-500 py-2 bg-gray-50">
+                        Click to view full size
+                      </p>
+                    </div>
+                    {menuLightboxOpen && (
+                      <div
+                        className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4"
+                        onClick={() => setMenuLightboxOpen(false)}
+                      >
+                        <div className="relative max-w-5xl w-full">
+                          <button
+                            className="absolute -top-4 -right-4 text-white bg-black/60 rounded-full w-10 h-10 flex items-center justify-center text-2xl z-10 hover:bg-black/80"
+                            onClick={() => setMenuLightboxOpen(false)}
+                          >
+                            ×
+                          </button>
+                          <img
+                            src={listing.menu_file_url}
+                            alt={getMenuLabel(listing.category?.name)}
+                            className="w-full h-auto max-h-screen object-contain rounded-lg"
+                            onClick={e => e.stopPropagation()}
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <a
+                    href={listing.menu_file_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-3 bg-brand-600 text-white px-6 py-4 rounded-xl font-bold text-lg hover:bg-brand-700 transition"
+                  >
+                    <span>📄</span>
+                    <span>View {getMenuLabel(listing.category?.name)} (PDF)</span>
+                  </a>
+                )}
               </div>
             )}
 

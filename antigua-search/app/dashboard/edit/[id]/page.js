@@ -55,6 +55,15 @@ export default function EditListingPage({ params }) {
   const [imageFile, setImageFile] = useState(null)
   const [imagePreview, setImagePreview] = useState(null)
 
+  // Menu / brochure upload state (featured listings only)
+  const [existingMenuUrl, setExistingMenuUrl] = useState(null)
+  const [existingMenuType, setExistingMenuType] = useState(null)
+  const [menuFile, setMenuFile] = useState(null)
+  const [menuFileType, setMenuFileType] = useState(null)
+  const [menuFilePreview, setMenuFilePreview] = useState(null)
+  const [menuFileRemoved, setMenuFileRemoved] = useState(false)
+  const [uploadingMenuFile, setUploadingMenuFile] = useState(false)
+
   const [modal, setModal] = useState({
     isOpen: false,
     title: '',
@@ -139,6 +148,9 @@ export default function EditListingPage({ params }) {
     if (listingData.image_url) {
      setImagePreview(listingData.image_url)
     }
+
+    setExistingMenuUrl(listingData.menu_file_url || null)
+    setExistingMenuType(listingData.menu_file_type || null)
 
     const { data: cats } = await supabase.from('categories').select('*').order('name')
     const { data: pars } = await supabase.from('parishes').select('*').order('name')
@@ -317,6 +329,72 @@ export default function EditListingPage({ params }) {
     setImagePreview(null)
   }
 
+  const handleMenuFileChange = (e) => {
+    const file = e.target.files[0]
+    if (!file) return
+
+    const isImage = file.type.startsWith('image/')
+    const isPdf = file.type === 'application/pdf'
+
+    if (!isImage && !isPdf) {
+      showModal('Error', 'Please select an image (JPG, PNG) or PDF file', 'error')
+      return
+    }
+    if (file.size > 20 * 1024 * 1024) {
+      showModal('Error', 'File size must be less than 20MB', 'error')
+      return
+    }
+
+    setMenuFile(file)
+    setMenuFileType(isImage ? 'image' : 'pdf')
+    setMenuFileRemoved(false)
+
+    if (isImage) {
+      const reader = new FileReader()
+      reader.onloadend = () => setMenuFilePreview(reader.result)
+      reader.readAsDataURL(file)
+    } else {
+      setMenuFilePreview(null)
+    }
+  }
+
+  const handleRemoveMenu = () => {
+    setMenuFile(null)
+    setMenuFileType(null)
+    setMenuFilePreview(null)
+    setMenuFileRemoved(true)
+    setExistingMenuUrl(null)
+    setExistingMenuType(null)
+  }
+
+  const uploadMenuFile = async () => {
+    if (!menuFile) return null
+    setUploadingMenuFile(true)
+    try {
+      const fileExt = menuFile.name.split('.').pop()
+      const fileName = `${listing.id}-menu-${Date.now()}.${fileExt}`
+      const filePath = `menus/${fileName}`
+
+      const { error: uploadError } = await supabase.storage
+        .from('listing-images')
+        .upload(filePath, menuFile, { cacheControl: '3600', upsert: false })
+
+      if (uploadError) throw uploadError
+
+      const { data: { publicUrl } } = supabase.storage
+        .from('listing-images')
+        .getPublicUrl(filePath)
+
+      return publicUrl
+    } catch (error) {
+      console.error('Menu file upload error:', error)
+      showModal('Error', 'Failed to upload menu/brochure: ' + error.message, 'error')
+      return null
+    } finally {
+      setUploadingMenuFile(false)
+    }
+  }
+
   const uploadImage = async () => {
     if (!imageFile) return formData.image_url
 
@@ -384,14 +462,39 @@ export default function EditListingPage({ params }) {
       p_image_url: imageUrl || null
     })
 
-    setSaving(false)
-
     if (error) {
+      setSaving(false)
       console.error('Update error:', error)
       showModal('Error', 'Could not save changes: ' + error.message, 'error')
-    } else {
-      showModal('Success!', 'Your listing has been updated successfully.', 'success', () => router.push('/dashboard'))
+      return
     }
+
+    // Handle menu/brochure update for featured listings
+    if (listing.featured && (menuFile || menuFileRemoved)) {
+      let finalMenuUrl = menuFileRemoved ? null : existingMenuUrl
+      let finalMenuType = menuFileRemoved ? null : existingMenuType
+
+      if (menuFile && !menuFileRemoved) {
+        const uploadedUrl = await uploadMenuFile()
+        if (uploadedUrl) {
+          finalMenuUrl = uploadedUrl
+          finalMenuType = menuFileType
+        }
+      }
+
+      const { data: { session } } = await supabase.auth.getSession()
+      await fetch(`/api/listing/${listing.id}/menu`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${session?.access_token}`
+        },
+        body: JSON.stringify({ menu_file_url: finalMenuUrl, menu_file_type: finalMenuType })
+      })
+    }
+
+    setSaving(false)
+    showModal('Success!', 'Your listing has been updated successfully.', 'success', () => router.push('/dashboard'))
   }
 
   const handleUnclaim = () => {
@@ -523,6 +626,81 @@ export default function EditListingPage({ params }) {
               </div>
             </div>
           </div>
+
+          {/* Menu / Brochure Upload — Featured listings only */}
+          {listing?.featured ? (
+            <div className="border-t-2 border-gray-200 pt-6">
+              <div className="flex items-center gap-3 mb-2">
+                <h3 className="text-xl font-bold text-gray-900">Menu / Brochure</h3>
+                <span className="bg-yellow-400 text-brand-900 text-xs px-2 py-1 rounded-full font-bold">Featured</span>
+              </div>
+              <p className="text-sm text-gray-600 mb-4">
+                Upload your menu (restaurants) or brochure (excursion companies). Images or PDF, up to 20MB.
+              </p>
+
+              {existingMenuUrl && !menuFile && !menuFileRemoved && (
+                <div className="mb-4 p-4 bg-gray-50 border border-gray-200 rounded-lg flex items-center gap-4">
+                  {existingMenuType === 'image' ? (
+                    <img src={existingMenuUrl} alt="Current menu" className="w-20 h-20 object-cover rounded-lg flex-shrink-0" />
+                  ) : (
+                    <div className="text-4xl flex-shrink-0">📄</div>
+                  )}
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-semibold text-gray-900">
+                      Current {existingMenuType === 'pdf' ? 'PDF brochure' : 'menu image'}
+                    </p>
+                    <a href={existingMenuUrl} target="_blank" rel="noopener noreferrer"
+                      className="text-sm text-brand-600 hover:underline">
+                      View file →
+                    </a>
+                  </div>
+                  <button type="button" onClick={handleRemoveMenu}
+                    className="text-sm text-red-600 hover:text-red-700 font-semibold flex-shrink-0">
+                    Remove
+                  </button>
+                </div>
+              )}
+
+              {menuFile && (
+                <div className="mb-4 p-4 bg-green-50 border border-green-200 rounded-lg flex items-center gap-4">
+                  {menuFileType === 'image' && menuFilePreview ? (
+                    <img src={menuFilePreview} alt="Preview" className="w-20 h-20 object-cover rounded-lg flex-shrink-0" />
+                  ) : (
+                    <div className="text-4xl flex-shrink-0">📄</div>
+                  )}
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-semibold text-gray-900 truncate">{menuFile.name}</p>
+                    <p className="text-sm text-gray-500">{(menuFile.size / 1024 / 1024).toFixed(1)} MB</p>
+                  </div>
+                  <button type="button"
+                    onClick={() => { setMenuFile(null); setMenuFileType(null); setMenuFilePreview(null) }}
+                    className="text-sm text-red-600 hover:text-red-700 font-semibold flex-shrink-0">
+                    Remove
+                  </button>
+                </div>
+              )}
+
+              <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-brand-400 transition">
+                <input type="file" accept="image/*,application/pdf" onChange={handleMenuFileChange}
+                  className="hidden" id="menu-upload" />
+                <label htmlFor="menu-upload" className="cursor-pointer">
+                  <div className="text-4xl mb-2">📋</div>
+                  <p className="text-gray-600 mb-1">
+                    {existingMenuUrl || menuFile ? 'Click to replace menu / brochure' : 'Click to upload menu or brochure'}
+                  </p>
+                  <p className="text-sm text-gray-500">JPG, PNG, or PDF up to 20MB</p>
+                </label>
+              </div>
+            </div>
+          ) : (
+            <div className="border-t-2 border-gray-200 pt-6">
+              <div className="bg-yellow-50 border-2 border-yellow-200 rounded-xl p-6 text-center">
+                <div className="text-3xl mb-2">⭐</div>
+                <h3 className="text-lg font-bold text-gray-900 mb-1">Menu / Brochure Upload</h3>
+                <p className="text-sm text-gray-600">Upgrade to a Featured listing to add your menu or brochure.</p>
+              </div>
+            </div>
+          )}
 
           <div>
             <label className="block text-sm font-bold text-gray-900 mb-2">Business Name *</label>
@@ -720,9 +898,9 @@ export default function EditListingPage({ params }) {
                 className="flex-1 text-center bg-gray-200 text-gray-700 px-8 py-4 rounded-lg font-bold text-lg hover:bg-gray-300 transition">
                 Cancel
               </Link>
-              <button type="submit" disabled={saving || uploadingImage}
+              <button type="submit" disabled={saving || uploadingImage || uploadingMenuFile}
                 className="flex-1 bg-brand-600 text-white px-8 py-4 rounded-lg font-bold text-lg hover:bg-brand-700 transition disabled:opacity-50 disabled:cursor-not-allowed">
-                {saving ? 'Saving...' : uploadingImage ? 'Uploading Image...' : 'Save Changes'}
+                {uploadingMenuFile ? 'Uploading Menu...' : uploadingImage ? 'Uploading Image...' : saving ? 'Saving...' : 'Save Changes'}
               </button>
             </div>
 
