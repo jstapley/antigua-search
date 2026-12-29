@@ -162,7 +162,7 @@ export default function ReviewForm({ listingId, businessName, listingSlug, onSuc
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Sum up your experience"
             maxLength={200}
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900"
+            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white text-gray-900 placeholder:text-gray-500"
           />
         </div>
 
@@ -178,7 +178,7 @@ export default function ReviewForm({ listingId, businessName, listingSlug, onSuc
             placeholder="Share your experience..."
             rows={5}
             required
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900"
+            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white text-gray-900 placeholder:text-gray-500"
           />
         </div>
 
@@ -194,7 +194,7 @@ export default function ReviewForm({ listingId, businessName, listingSlug, onSuc
             onChange={(e) => setReviewerName(e.target.value)}
             placeholder="Your name"
             required
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900"
+            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white text-gray-900 placeholder:text-gray-500"
           />
         </div>
 
@@ -209,7 +209,7 @@ export default function ReviewForm({ listingId, businessName, listingSlug, onSuc
             value={reviewerEmail}
             onChange={(e) => setReviewerEmail(e.target.value)}
             placeholder="your@email.com"
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900"
+            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white text-gray-900 placeholder:text-gray-500"
           />
           <p className="mt-1 text-xs text-gray-500">
             We'll never share your email publicly
