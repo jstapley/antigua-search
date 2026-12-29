@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { Star } from 'lucide-react';
 
+
 interface ReviewFormProps {
   listingId: string;
   businessName?: string;
@@ -50,10 +51,11 @@ export default function ReviewForm({ listingId, businessName, listingSlug, onSuc
         return;
       }
 
-      // Insert review
-      const { error: insertError } = await supabase
-        .from('reviews')
-        .insert({
+      // Insert review via API route (uses service role to bypass RLS)
+      const res = await fetch('/api/reviews', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
           listing_id: listingId,
           user_id: user?.id || null,
           rating,
@@ -61,10 +63,11 @@ export default function ReviewForm({ listingId, businessName, listingSlug, onSuc
           comment: comment.trim(),
           reviewer_name: user ? null : reviewerName.trim(),
           reviewer_email: user ? null : reviewerEmail.trim() || null,
-          status: 'pending' // Requires moderation
-        });
+        })
+      });
 
-      if (insertError) throw insertError;
+      const result = await res.json();
+      if (!res.ok) throw new Error(result.error || 'Failed to submit review');
 
       // Notify admin of pending review (fire and forget)
       if (businessName) {
@@ -159,7 +162,7 @@ export default function ReviewForm({ listingId, businessName, listingSlug, onSuc
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Sum up your experience"
             maxLength={200}
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900"
           />
         </div>
 
@@ -175,7 +178,7 @@ export default function ReviewForm({ listingId, businessName, listingSlug, onSuc
             placeholder="Share your experience..."
             rows={5}
             required
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900"
           />
         </div>
 
@@ -191,7 +194,7 @@ export default function ReviewForm({ listingId, businessName, listingSlug, onSuc
             onChange={(e) => setReviewerName(e.target.value)}
             placeholder="Your name"
             required
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900"
           />
         </div>
 
@@ -206,7 +209,7 @@ export default function ReviewForm({ listingId, businessName, listingSlug, onSuc
             value={reviewerEmail}
             onChange={(e) => setReviewerEmail(e.target.value)}
             placeholder="your@email.com"
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900"
           />
           <p className="mt-1 text-xs text-gray-500">
             We'll never share your email publicly
