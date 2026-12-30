@@ -52,7 +52,7 @@ export async function GET(request) {
         daily: rumPageloadEventsAdaptiveGroups(
           filter: { date_geq: "${startDate}", date_leq: "${endDate}" }
           limit: 100
-          orderBy: [date_ASC]
+          orderBy: [count_DESC]
         ) {
           count
           dimensions { date }
@@ -113,11 +113,11 @@ export async function GET(request) {
       return NextResponse.json({ error: 'No account data returned' }, { status: 502 })
     }
 
-    // Daily trend
-    const trend = (data.daily || []).map(row => ({
-      date: row.dimensions.date || row.dimensions.datetime,
-      visits: row.count,
-    }))
+    // Daily trend — sort by date in JS since orderBy date_ASC may not be supported
+    const trend = (data.daily || [])
+      .map(row => ({ date: row.dimensions.date, visits: row.count }))
+      .filter(r => r.date)
+      .sort((a, b) => a.date.localeCompare(b.date))
 
     // Total visits — derive from channels if daily trend is empty (Cloudflare API change)
     const trendTotal = trend.reduce((sum, d) => sum + d.visits, 0)
