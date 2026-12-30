@@ -55,7 +55,7 @@ export async function GET(request) {
           orderBy: [date_ASC]
         ) {
           count
-          dimensions { date }
+          dimensions { date datetime }
         }
         byCountry: rumPageloadEventsAdaptiveGroups(
           filter: { date_geq: "${startDate}", date_leq: "${endDate}" }
@@ -114,12 +114,16 @@ export async function GET(request) {
 
     // Daily trend
     const trend = (data.daily || []).map(row => ({
-      date: row.dimensions.date,
+      date: row.dimensions.date || row.dimensions.datetime,
       visits: row.count,
     }))
 
-    // Total visits
-    const totalVisits = trend.reduce((sum, d) => sum + d.visits, 0)
+    // Total visits — derive from channels if daily trend is empty (Cloudflare API change)
+    const trendTotal = trend.reduce((sum, d) => sum + d.visits, 0)
+    const refererTotal = (data.byReferer || []).reduce((sum, r) => sum + r.count, 0)
+    const totalVisits = trendTotal > 0 ? trendTotal : refererTotal
+
+    console.log('[cf-analytics] daily rows:', data.daily?.length, 'trendTotal:', trendTotal, 'refererTotal:', refererTotal)
 
     // Top countries (top 5)
     const countries = (data.byCountry || [])
