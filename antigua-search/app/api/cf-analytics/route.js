@@ -55,7 +55,7 @@ export async function GET(request) {
           orderBy: [date_ASC]
         ) {
           count
-          dimensions { date datetime }
+          dimensions { date }
         }
         byCountry: rumPageloadEventsAdaptiveGroups(
           filter: { date_geq: "${startDate}", date_leq: "${endDate}" }
@@ -103,6 +103,7 @@ export async function GET(request) {
     const json = await res.json()
 
     if (json.errors) {
+      console.error('[cf-analytics] GraphQL errors:', JSON.stringify(json.errors))
       return NextResponse.json({ error: json.errors[0]?.message || 'GraphQL error' }, { status: 502 })
     }
 
