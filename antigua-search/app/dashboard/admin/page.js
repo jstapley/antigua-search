@@ -756,7 +756,7 @@ export default function AdminDashboard() {
             </div>
             <div>
               <h2 className="text-2xl font-bold text-gray-900 mb-4">Quick Actions</h2>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4">
                 <Link href="/dashboard/import" className="bg-white border-2 border-gray-200 rounded-xl p-4 md:p-6 hover:border-brand-600 hover:shadow-lg transition group">
                   <div className="text-3xl md:text-4xl mb-2 md:mb-3">📤</div>
                   <h3 className="text-base md:text-xl font-bold text-gray-900 mb-1 group-hover:text-brand-600">Import CSV</h3>
@@ -766,11 +766,6 @@ export default function AdminDashboard() {
                   <div className="text-3xl md:text-4xl mb-2 md:mb-3">➕</div>
                   <h3 className="text-base md:text-xl font-bold text-gray-900 mb-1 group-hover:text-brand-600">Add Listing</h3>
                   <p className="text-xs md:text-base text-gray-600">Create a new business</p>
-                </Link>
-                <Link href="/dashboard/scraper" className="bg-white border-2 border-purple-200 rounded-xl p-4 md:p-6 hover:border-purple-600 hover:shadow-lg transition group">
-                  <div className="text-3xl md:text-4xl mb-2 md:mb-3">🤖</div>
-                  <h3 className="text-base md:text-xl font-bold text-gray-900 mb-1 group-hover:text-purple-600">AI Scraper</h3>
-                  <p className="text-xs md:text-base text-gray-600">Discover businesses with AI</p>
                 </Link>
                 <button onClick={() => setActiveTab('reviews')} className="bg-white border-2 border-gray-200 rounded-xl p-4 md:p-6 hover:border-brand-600 hover:shadow-lg transition group text-left">
                   <div className="text-3xl md:text-4xl mb-2 md:mb-3">⭐</div>
@@ -935,7 +930,7 @@ export default function AdminDashboard() {
                     {filteredListings.map(listing => (
                       <tr key={listing.id} className={`hover:bg-gray-50 ${enrichPreview?.listing_id === listing.id ? 'bg-purple-50' : ''}`}>
                         <td className="px-6 py-4">
-                          <div className="font-semibold text-gray-900">{listing.business_name}</div>
+                          <Link href={`/listing/${listing.slug}`} target="_blank" className="font-semibold text-gray-900 hover:text-brand-600 underline-offset-2 hover:underline">{listing.business_name}</Link>
                           <div className="text-sm text-gray-500">{listing.slug}</div>
                           {!listing.short_description && <span className="text-xs text-orange-500 font-medium">No description</span>}
                         </td>
@@ -1107,7 +1102,29 @@ export default function AdminDashboard() {
               </form>
             )}
 
-            <div className="bg-white rounded-xl border-2 border-gray-200 overflow-x-auto">
+            {/* Mobile card list */}
+            <div className="md:hidden space-y-3">
+              {blogPosts.length === 0 ? (
+                <div className="bg-white rounded-xl border-2 border-dashed border-gray-200 p-8 text-center text-gray-500">No blog posts yet. Create your first post above.</div>
+              ) : blogPosts.map(post => (
+                <div key={post.id} className="bg-white rounded-xl border-2 border-gray-200 p-4">
+                  <div className="flex justify-between items-start gap-3 mb-2">
+                    <div className="font-semibold text-gray-900 leading-snug">{post.title}</div>
+                    <span className={`shrink-0 px-2 py-1 text-xs font-semibold rounded-full ${post.status === 'published' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'}`}>{post.status}</span>
+                  </div>
+                  <div className="text-xs text-gray-400 mb-1">{post.slug}</div>
+                  <div className="text-xs text-gray-500 mb-3">{post.author} · {new Date(post.created_at).toLocaleDateString()}</div>
+                  <div className="flex gap-4">
+                    {post.status === 'published' && <a href={`/blog/${post.slug}`} target="_blank" rel="noopener noreferrer" className="text-brand-600 hover:text-brand-700 font-semibold text-sm">View</a>}
+                    <button onClick={() => handleEditPost(post)} className="text-blue-600 hover:text-blue-700 font-semibold text-sm">Edit</button>
+                    <button onClick={() => handleDeletePost(post.id, post.title)} className="text-red-600 hover:text-red-700 font-semibold text-sm">Delete</button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop table */}
+            <div className="hidden md:block bg-white rounded-xl border-2 border-gray-200 overflow-x-auto">
               <table className="w-full min-w-[600px]">
                 <thead className="bg-gray-50">
                   <tr>

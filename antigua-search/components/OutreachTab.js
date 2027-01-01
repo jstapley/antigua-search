@@ -386,7 +386,7 @@ export default function OutreachTab({ listings }) {
 
   return (
     <div>
-      <div className="flex gap-4 mb-6 border-b border-gray-200">
+      <div className="flex gap-4 mb-6 border-b border-gray-200 overflow-x-auto">
         {[
           { id: 'compose', label: '✉️ Compose & Send' },
           { id: 'bulk', label: '📦 Bulk Send' },
@@ -396,7 +396,7 @@ export default function OutreachTab({ listings }) {
           <button
             key={s.id}
             onClick={() => setActiveSection(s.id)}
-            className={`px-4 py-2 font-semibold border-b-2 transition whitespace-nowrap ${
+            className={`px-3 py-2 font-semibold border-b-2 transition whitespace-nowrap text-sm md:text-base md:px-4 ${
               activeSection === s.id ? 'border-brand-600 text-brand-600' : 'border-transparent text-gray-600 hover:text-gray-900'
             }`}
           >
