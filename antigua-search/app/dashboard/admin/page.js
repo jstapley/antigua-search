@@ -7,7 +7,7 @@ import Image from 'next/image'
 import { useAuth } from '@/lib/AuthContext'
 import { supabase } from '@/lib/supabase'
 import Modal from '@/components/Modal'
-import { Star, Check, X, Trash2, ExternalLink, Sparkles } from 'lucide-react'
+import { Star, Check, X, Trash2, ExternalLink, Sparkles, Menu } from 'lucide-react'
 import { formatDistanceToNow } from 'date-fns'
 import OutreachTab from '@/components/OutreachTab'
 
@@ -57,6 +57,7 @@ export default function AdminDashboard() {
 
   const [listingSearch, setListingSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
+  const [mobileNavOpen, setMobileNavOpen] = useState(false)
 
   const [modal, setModal] = useState({
     isOpen: false, title: '', message: '', type: 'success',
@@ -649,31 +650,75 @@ export default function AdminDashboard() {
       <Modal {...modal} />
 
       <header className="bg-white border-b border-gray-200 sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
           <div className="flex justify-between items-center">
-            <Link href="/dashboard" className="flex items-center gap-3">
-              <Image src="/antigua-flag.png" alt="Antigua Flag" width={50} height={50} className="rounded-full" />
+            <Link href="/dashboard" className="flex items-center gap-2">
+              <Image src="/antigua-flag.png" alt="Antigua Flag" width={40} height={40} className="rounded-full" />
               <div>
-                <div className="text-xl font-bold text-gray-900">ANTIGUA & BARBUDA</div>
-                <div className="text-sm text-brand-600 font-semibold">ADMIN PANEL</div>
+                <div className="text-base md:text-xl font-bold text-gray-900 leading-tight">ANTIGUA & BARBUDA</div>
+                <div className="text-xs md:text-sm text-brand-600 font-semibold">ADMIN PANEL</div>
               </div>
             </Link>
-            <div className="flex items-center gap-4">
+            {/* Desktop nav */}
+            <div className="hidden md:flex items-center gap-4">
               <Link href="/dashboard/analytics" className="bg-brand-100 text-brand-700 px-4 py-2 rounded-lg font-semibold hover:bg-brand-200 transition flex items-center gap-2">📊 Analytics</Link>
               <span className="bg-red-100 text-red-700 px-3 py-1 rounded-full text-sm font-semibold">🛡️ Admin</span>
               <Link href="/dashboard" className="text-gray-700 hover:text-brand-600 font-medium">← My Dashboard</Link>
             </div>
+            {/* Mobile hamburger */}
+            <button
+              className="md:hidden p-2 rounded-lg text-gray-600 hover:bg-gray-100 transition"
+              onClick={() => setMobileNavOpen(o => !o)}
+              aria-label="Toggle menu"
+            >
+              {mobileNavOpen ? <X size={22} /> : <Menu size={22} />}
+            </button>
           </div>
+          {/* Mobile dropdown menu */}
+          {mobileNavOpen && (
+            <div className="md:hidden mt-2 pb-3 border-t border-gray-100 pt-3 flex flex-col gap-2">
+              <Link href="/dashboard/analytics" onClick={() => setMobileNavOpen(false)}
+                className="bg-brand-100 text-brand-700 px-4 py-2 rounded-lg font-semibold hover:bg-brand-200 transition flex items-center gap-2">
+                📊 Analytics
+              </Link>
+              <div className="flex items-center gap-3">
+                <span className="bg-red-100 text-red-700 px-3 py-1 rounded-full text-sm font-semibold">🛡️ Admin</span>
+                <Link href="/dashboard" onClick={() => setMobileNavOpen(false)}
+                  className="text-gray-700 hover:text-brand-600 font-medium text-sm">
+                  ← My Dashboard
+                </Link>
+              </div>
+            </div>
+          )}
         </div>
       </header>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="mb-8">
-          <h1 className="text-4xl font-extrabold text-gray-900 mb-2">Admin Dashboard</h1>
-          <p className="text-lg text-gray-600">Manage your directory, users, and content</p>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-12">
+        <div className="mb-6 md:mb-8">
+          <h1 className="text-2xl md:text-4xl font-extrabold text-gray-900 mb-1">Admin Dashboard</h1>
+          <p className="text-sm md:text-lg text-gray-600">Manage your directory, users, and content</p>
         </div>
 
-        <div className="mb-8 border-b border-gray-200">
+        {/* Mobile tab dropdown */}
+        <div className="mb-6 md:hidden">
+          <select
+            value={activeTab}
+            onChange={e => setActiveTab(e.target.value)}
+            className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm font-semibold text-gray-700 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500"
+          >
+            <option value="overview">📊 Overview</option>
+            <option value="listings">📋 All Listings{stats.pendingListings > 0 ? ` (${stats.pendingListings})` : ''}</option>
+            <option value="reviews">⭐ Reviews{stats.pendingReviews > 0 ? ` (${stats.pendingReviews})` : ''}</option>
+            <option value="claims">🏢 Pending Claims</option>
+            <option value="users">👥 Users</option>
+            <option value="blog">📝 Blog</option>
+            <option value="content">✍️ Content{topics.filter(t => t.status === 'outline_pending' || t.status === 'draft_ready').length > 0 ? ` (${topics.filter(t => t.status === 'outline_pending' || t.status === 'draft_ready').length})` : ''}</option>
+            <option value="outreach">📧 Outreach</option>
+          </select>
+        </div>
+
+        {/* Desktop tab bar */}
+        <div className="hidden md:block mb-8 border-b border-gray-200">
           <div className="flex gap-4 overflow-x-auto">
             {['overview', 'listings', 'reviews', 'claims', 'users', 'blog', 'content', 'outreach'].map(tab => (
               <button key={tab} onClick={() => setActiveTab(tab)}
@@ -693,44 +738,44 @@ export default function AdminDashboard() {
 
         {activeTab === 'overview' && (
           <div>
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 mb-8 md:mb-12">
               {[
                 { emoji: '📝', value: stats.totalListings, label: 'Total Listings', sub: `${stats.activeListings} active, ${stats.pendingListings} pending`, tab: 'listings', show: stats.pendingListings > 0 },
                 { emoji: '⭐', value: stats.totalReviews, label: 'Total Reviews', sub: `${stats.pendingReviews} pending, ${stats.approvedReviews} approved`, tab: 'reviews', show: stats.pendingReviews > 0 },
                 { emoji: '⏳', value: stats.pendingClaims, label: 'Pending Claims', sub: '', tab: 'claims', show: stats.pendingClaims > 0 },
                 { emoji: '👥', value: stats.totalUsers, label: 'Registered Users', sub: '', tab: null, show: false }
               ].map(({ emoji, value, label, sub, tab, show }) => (
-                <div key={label} className="bg-white border-2 border-gray-200 rounded-xl p-6">
-                  <div className="text-3xl mb-2">{emoji}</div>
-                  <div className="text-3xl font-bold text-gray-900">{value}</div>
-                  <div className="text-gray-600">{label}</div>
-                  {sub && <div className="mt-2 text-sm text-gray-500">{sub}</div>}
-                  {show && <button onClick={() => setActiveTab(tab)} className="mt-2 text-sm text-brand-600 hover:text-brand-700 font-semibold">Review →</button>}
+                <div key={label} className="bg-white border-2 border-gray-200 rounded-xl p-4 md:p-6">
+                  <div className="text-2xl md:text-3xl mb-1 md:mb-2">{emoji}</div>
+                  <div className="text-2xl md:text-3xl font-bold text-gray-900">{value}</div>
+                  <div className="text-sm md:text-base text-gray-600">{label}</div>
+                  {sub && <div className="mt-1 text-xs md:text-sm text-gray-500">{sub}</div>}
+                  {show && <button onClick={() => setActiveTab(tab)} className="mt-2 text-xs md:text-sm text-brand-600 hover:text-brand-700 font-semibold">Review →</button>}
                 </div>
               ))}
             </div>
             <div>
               <h2 className="text-2xl font-bold text-gray-900 mb-4">Quick Actions</h2>
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                <Link href="/dashboard/import" className="bg-white border-2 border-gray-200 rounded-xl p-6 hover:border-brand-600 hover:shadow-lg transition group">
-                  <div className="text-4xl mb-3">📤</div>
-                  <h3 className="text-xl font-bold text-gray-900 mb-2 group-hover:text-brand-600">Import CSV</h3>
-                  <p className="text-gray-600">Bulk upload businesses</p>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+                <Link href="/dashboard/import" className="bg-white border-2 border-gray-200 rounded-xl p-4 md:p-6 hover:border-brand-600 hover:shadow-lg transition group">
+                  <div className="text-3xl md:text-4xl mb-2 md:mb-3">📤</div>
+                  <h3 className="text-base md:text-xl font-bold text-gray-900 mb-1 group-hover:text-brand-600">Import CSV</h3>
+                  <p className="text-xs md:text-base text-gray-600">Bulk upload businesses</p>
                 </Link>
-                <Link href="/add-listing" className="bg-white border-2 border-gray-200 rounded-xl p-6 hover:border-brand-600 hover:shadow-lg transition group">
-                  <div className="text-4xl mb-3">➕</div>
-                  <h3 className="text-xl font-bold text-gray-900 mb-2 group-hover:text-brand-600">Add Listing</h3>
-                  <p className="text-gray-600">Create a new business</p>
+                <Link href="/add-listing" className="bg-white border-2 border-gray-200 rounded-xl p-4 md:p-6 hover:border-brand-600 hover:shadow-lg transition group">
+                  <div className="text-3xl md:text-4xl mb-2 md:mb-3">➕</div>
+                  <h3 className="text-base md:text-xl font-bold text-gray-900 mb-1 group-hover:text-brand-600">Add Listing</h3>
+                  <p className="text-xs md:text-base text-gray-600">Create a new business</p>
                 </Link>
-                <Link href="/dashboard/scraper" className="bg-white border-2 border-purple-200 rounded-xl p-6 hover:border-purple-600 hover:shadow-lg transition group">
-                  <div className="text-4xl mb-3">🤖</div>
-                  <h3 className="text-xl font-bold text-gray-900 mb-2 group-hover:text-purple-600">AI Scraper</h3>
-                  <p className="text-gray-600">Discover businesses with AI</p>
+                <Link href="/dashboard/scraper" className="bg-white border-2 border-purple-200 rounded-xl p-4 md:p-6 hover:border-purple-600 hover:shadow-lg transition group">
+                  <div className="text-3xl md:text-4xl mb-2 md:mb-3">🤖</div>
+                  <h3 className="text-base md:text-xl font-bold text-gray-900 mb-1 group-hover:text-purple-600">AI Scraper</h3>
+                  <p className="text-xs md:text-base text-gray-600">Discover businesses with AI</p>
                 </Link>
-                <button onClick={() => setActiveTab('reviews')} className="bg-white border-2 border-gray-200 rounded-xl p-6 hover:border-brand-600 hover:shadow-lg transition group text-left">
-                  <div className="text-4xl mb-3">⭐</div>
-                  <h3 className="text-xl font-bold text-gray-900 mb-2 group-hover:text-brand-600">Moderate Reviews</h3>
-                  <p className="text-gray-600">Approve or reject reviews</p>
+                <button onClick={() => setActiveTab('reviews')} className="bg-white border-2 border-gray-200 rounded-xl p-4 md:p-6 hover:border-brand-600 hover:shadow-lg transition group text-left">
+                  <div className="text-3xl md:text-4xl mb-2 md:mb-3">⭐</div>
+                  <h3 className="text-base md:text-xl font-bold text-gray-900 mb-1 group-hover:text-brand-600">Moderate Reviews</h3>
+                  <p className="text-xs md:text-base text-gray-600">Approve or reject reviews</p>
                   {stats.pendingReviews > 0 && <span className="inline-block mt-2 bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-xs font-semibold">{stats.pendingReviews} pending</span>}
                 </button>
               </div>
@@ -741,11 +786,11 @@ export default function AdminDashboard() {
         {activeTab === 'reviews' && (
           <div>
             <h2 className="text-2xl font-bold text-gray-900 mb-6">Review Moderation</h2>
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-              <div className="bg-white rounded-lg shadow p-6"><div className="text-sm text-gray-500 mb-1">Total Reviews</div><div className="text-3xl font-bold text-gray-900">{reviews.length}</div></div>
-              <div className="bg-yellow-50 rounded-lg shadow p-6 border-2 border-yellow-200"><div className="text-sm text-yellow-700 mb-1">Pending</div><div className="text-3xl font-bold text-yellow-900">{pendingReviews.length}</div></div>
-              <div className="bg-green-50 rounded-lg shadow p-6 border-2 border-green-200"><div className="text-sm text-green-700 mb-1">Approved</div><div className="text-3xl font-bold text-green-900">{approvedReviews.length}</div></div>
-              <div className="bg-red-50 rounded-lg shadow p-6 border-2 border-red-200"><div className="text-sm text-red-700 mb-1">Rejected</div><div className="text-3xl font-bold text-red-900">{rejectedReviews.length}</div></div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6 md:mb-8">
+              <div className="bg-white rounded-lg shadow p-4 md:p-6"><div className="text-xs md:text-sm text-gray-500 mb-1">Total Reviews</div><div className="text-2xl md:text-3xl font-bold text-gray-900">{reviews.length}</div></div>
+              <div className="bg-yellow-50 rounded-lg shadow p-4 md:p-6 border-2 border-yellow-200"><div className="text-xs md:text-sm text-yellow-700 mb-1">Pending</div><div className="text-2xl md:text-3xl font-bold text-yellow-900">{pendingReviews.length}</div></div>
+              <div className="bg-green-50 rounded-lg shadow p-4 md:p-6 border-2 border-green-200"><div className="text-xs md:text-sm text-green-700 mb-1">Approved</div><div className="text-2xl md:text-3xl font-bold text-green-900">{approvedReviews.length}</div></div>
+              <div className="bg-red-50 rounded-lg shadow p-4 md:p-6 border-2 border-red-200"><div className="text-xs md:text-sm text-red-700 mb-1">Rejected</div><div className="text-2xl md:text-3xl font-bold text-red-900">{rejectedReviews.length}</div></div>
             </div>
             {loadingData ? <div className="text-center py-12"><p className="text-gray-600">Loading reviews...</p></div>
               : reviews.length === 0 ? (
